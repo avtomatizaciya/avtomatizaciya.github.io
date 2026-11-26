@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Страхование автопарков · Автоматизация</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="park.js"></script>
+<header class="top">
+  <div class="wrap topbar">
+    <a class="brand" href="../"><span aria-hidden="true">А</span> Автоматизация</a>
+    <nav aria-label="Разделы"><a href="#scope">Проект</a><a href="#economics">Экономика</a><a href="#questions">Вопросы</a></nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero" id="scope" aria-labelledby="title">
+    <div>
+      <p class="source" id="source">Данные проекта</p>
+      <h1 id="title">Страхование<br>автопарков</h1>
+      <p class="summary" id="summary">Откройте ссылку со снимком переписки, чтобы увидеть, о чём договорились по паркам.</p>
+      <a href="#economics" class="primary">Рассчитать экономику</a>
+    </div>
+    <aside class="pilot" aria-label="Что известно по проекту">
+      <dl>
+        <div><dt>Первый контур</dt><dd id="pilot">Ожидает данных</dd></div>
+        <div><dt>Участок работы</dt><dd id="scope-detail">Ожидает данных</dd></div>
+        <div><dt>Расширение</dt><dd id="rollout">Ожидает данных</dd></div>
+      </dl>
+    </aside>
+  </section>
+  <section class="section" id="economics" aria-labelledby="econ-title">
+    <div class="section-head"><h2 id="econ-title">Экономика</h2><p>Введите подтверждённые условия или свои допущения для сценария.</p></div>
+    <p class="data-status" id="data-status" role="status">Для оценки нужны объём парка и условия работы.</p>
+    <div class="econ-grid">
+      <div class="panel inputs">
+        <h3>Условия в месяц</h3>
+        <div class="fields">
+          <label>Гонорар за учёт, ₽<input id="fee" inputmode="decimal" placeholder="Уточнить"></label>
+          <label>Часы работы, ч<input id="hours" inputmode="decimal" placeholder="Уточнить"></label>
+          <label>Себестоимость часа, ₽<input id="rate" inputmode="decimal" placeholder="Уточнить"></label>
+          <label>Прочие расходы, ₽<input id="fixed" inputmode="decimal" placeholder="Уточнить"></label>
+        </div>
+        <details>
+          <summary>Комиссия за полисы</summary>
+          <div class="fields">
+            <label>Полисы в месяц, шт.<input id="policies" inputmode="numeric" placeholder="Уточнить"></label>
+            <label>Средняя премия, ₽<input id="premium" inputmode="decimal" placeholder="Уточнить"></label>
+            <label>Комиссия проекта, %<input id="commission" inputmode="decimal" placeholder="Уточнить"></label>
+            <label>Расходы по полисам, ₽<input id="broker-cost" inputmode="decimal" placeholder="Уточнить"></label>
+          </div>
+        </details>
+        <button class="reset" id="reset" type="button" disabled>Очистить ввод</button>
+      </div>
+      <div class="panel results" aria-live="polite">
+        <div class="measure"><h3>Результат по учёту до налогов</h3><output id="accounting">Нужны гонорар и затраты</output></div>
+        <div class="flow" id="flow" hidden>
+          <div><span>Гонорар</span><span id="income-value"></span><progress max="1" value="0" id="income-bar" aria-label="Гонорар"></progress></div>
+          <div><span>Себестоимость</span><span id="cost-value"></span><progress max="1" value="0" id="cost-bar" aria-label="Себестоимость"></progress></div>
+        </div>
+        <div class="measure"><h3>Результат по полисам до налогов</h3><output id="broker">Нужны объём, комиссия и затраты</output></div>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="questions" aria-labelledby="questions-title">
+    <div class="section-head"><div><h2 id="questions-title">Вопросы к запуску</h2><p>Отметьте то, что уже выяснили.</p></div><span id="progress" role="status">0 из 4 уточнено</span></div>
+    <ol class="questions">
+      <li><label><input type="checkbox"><span><strong>Какие машины входят в первый контур?</strong><span>Нужен реестр машин по паркам и юрлицам, чтобы зафиксировать объём работы.</span></span></label></li>
+      <li><label><input type="checkbox"><span><strong>Что именно поручено бухгалтеру?</strong><span>Уточнить, какие операции и отчёты нужны, кто ведёт реестр полисов и у кого брать данные.</span></span></label></li>
+      <li><label><input type="checkbox"><span><strong>Кто оплачивает работу и как считается вознаграждение?</strong><span>Уточнить плательщика, сумму или тариф и условия при подключении следующих парков.</span></span></label></li>
+      <li><label><input type="checkbox"><span><strong>Как устроены расчёты по полисам?</strong><span>Кто оформляет полисы, сколько их в месяц, какая средняя премия и какая часть комиссии остаётся проекту.</span></span></label></li>
+    </ol>
+  </section>
+</main>
+</html>
