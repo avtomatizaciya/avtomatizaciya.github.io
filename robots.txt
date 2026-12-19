@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /_preview/
+
+Sitemap: https://avtomatizaciya.github.io/sitemap.xml
