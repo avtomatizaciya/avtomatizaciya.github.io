@@ -1,0 +1,180 @@
+<!doctype html><html lang="ru" class="no-js"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Письмо с запросом закрывающих документов из 1С</title>
+<meta name="description" content="Запрос закрывающих документов у контрагентов из 1С: обработка находит оплаты без акта, накладной или УПД и готовит каждому письмо с перечнем оплат.">
+<meta property="og:title" content="Письмо с запросом закрывающих документов из 1С"><meta property="og:description" content="Запрос закрывающих документов у контрагентов из 1С: обработка находит оплаты без акта, накладной или УПД и готовит каждому письмо с перечнем оплат.">
+<style>
+:root{--bg:#fff;--soft:#f6f9fc;--ink:#0a2540;--ink2:#425466;--mut:#6b7c93;--line:#e3e8ee;--a:#635bff;--a2:#00b4d8;--ok:#0e9f6e;--bad:#e5484d;--r:16px;color-scheme:light}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}img,svg{max-width:100%}
+.ic{width:22px;height:22px;flex:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+/* шапка */
+.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.82);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
+.nav.sc{border-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.logo{font-weight:700;letter-spacing:-.01em;text-decoration:none;display:flex;align-items:center;gap:9px}
+.logo i{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--a),var(--a2));display:block}
+.nav nav{display:flex;gap:4px;margin:0 auto}
+.nav nav a{text-decoration:none;font-size:14.5px;color:var(--ink2);padding:8px 12px;border-radius:999px;transition:background .15s,color .15s}
+.nav nav a:hover{background:var(--soft);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;font:600 15px/1 inherit;text-decoration:none;border-radius:999px;padding:14px 24px;border:1px solid var(--line);background:#fff;color:var(--ink);transition:transform .15s,box-shadow .15s,border-color .15s;cursor:pointer}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(10,37,64,.12);border-color:#cdd5df}
+.btn.p{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.p:hover{background:#13355b;box-shadow:0 10px 28px rgba(10,37,64,.28)}
+.btn.sm{padding:10px 18px;font-size:14px}
+@media (max-width:860px){.nav nav{display:none}.nav .btn{margin-left:auto}}
+.nav .btn,.logo{white-space:nowrap}
+@media (max-width:520px){.nav .wrap{gap:10px}.logo{font-size:15px}.nav .btn.sm{padding:10px 14px}.wbar span{display:none}.proof{display:grid;grid-template-columns:1fr 1fr;gap:18px}.btn{width:100%;justify-content:center}.cta{width:100%}}
+/* hero */
+.hero{position:relative;overflow:hidden;padding:clamp(40px,7vw,96px) 0 0}
+.hero:before{content:"";position:absolute;inset:-20% -10% auto -10%;height:120%;background:radial-gradient(40% 40% at 20% 20%,rgba(99,91,255,.18),transparent 70%),radial-gradient(35% 40% at 80% 10%,rgba(0,180,216,.18),transparent 70%),radial-gradient(30% 35% at 60% 60%,rgba(255,130,200,.12),transparent 70%);z-index:-1;animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(2%,3%,0) scale(1.06)}}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:var(--a);background:rgba(99,91,255,.09);border-radius:999px;padding:6px 14px}
+.pill b{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(14,159,110,.18)}
+h1{font-size:clamp(36px,6vw,72px);line-height:1.04;letter-spacing:-.035em;margin:20px 0 18px;max-width:900px;font-weight:750}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--a),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(17px,1.6vw,21px);color:var(--ink2);max-width:640px;margin:0 0 30px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.proof{display:flex;gap:clamp(18px,4vw,48px);flex-wrap:wrap;margin:36px 0 0}
+.proof div{min-width:110px}.proof b{display:block;font-size:30px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.proof span{font-size:13.5px;color:var(--mut)}
+/* демо-окно */
+.stage{margin-top:clamp(36px,5vw,64px);perspective:1800px}
+.win{background:#fff;border:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 40px 80px -20px rgba(10,37,64,.28),0 0 0 1px rgba(10,37,64,.04);overflow:hidden;transform:rotateX(2.5deg);transform-origin:top center;transition:transform .5s}
+.win:hover{transform:rotateX(0)}
+.wbar{display:flex;align-items:center;gap:7px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--soft)}
+.wbar i{width:11px;height:11px;border-radius:50%;background:#dfe5ec}
+.wbar span{margin-left:12px;font-size:12.5px;color:var(--mut);background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 14px}
+.wbar em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut)}
+.dash{padding:clamp(14px,2vw,24px)}
+.dtop{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.dtop h3{margin:0 auto 0 0;font-size:18px;letter-spacing:-.01em}
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px}
+.seg button{font:600 13px/1 inherit;border:0;background:transparent;color:var(--ink2);padding:8px 14px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(10,37,64,.14)}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.k{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+.k small{display:block;color:var(--mut);font-size:12.5px}.k b{display:block;font-size:clamp(22px,2.4vw,30px);letter-spacing:-.02em;margin:2px 0;font-variant-numeric:tabular-nums}
+.k em{display:block;font-style:normal;font-size:12.5px;font-weight:600;line-height:1.3}.up{color:var(--ok)}.dn{color:var(--bad)}
+.dg{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;margin-top:12px}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;min-width:0}
+.box h4{margin:0 0 10px;font-size:13px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.bars{display:flex;align-items:flex-end;gap:8px;height:150px}
+.bars div{flex:1;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--a),#a29bff);transition:height .7s cubic-bezier(.2,.8,.2,1);min-height:4px;position:relative}
+.bars div.cur{background:linear-gradient(180deg,var(--a2),#7fdcef)}
+.bl{display:flex;gap:8px;margin-top:6px}.bl span{flex:1;text-align:center;font-size:11.5px;color:var(--mut)}
+.al{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.al li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.35;padding:8px 10px;border-radius:10px;background:var(--soft)}
+.al li i{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:none}
+.al .r i{background:var(--bad)}.al .y i{background:#f5a524}.al .g i{background:var(--ok)}
+.fade{animation:fd .5s}@keyframes fd{from{opacity:.3;transform:translateY(4px)}}
+@media (max-width:820px){.kp{grid-template-columns:repeat(2,1fr)}.dg{grid-template-columns:1fr}.win{transform:none}}
+/* секции */
+section{padding:clamp(56px,8vw,112px) 0}
+section.alt{background:var(--soft)}
+.ey{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--a)}
+h2{font-size:clamp(28px,4vw,46px);line-height:1.1;letter-spacing:-.03em;margin:12px 0 14px;max-width:760px;font-weight:720}
+.sub{color:var(--ink2);font-size:18px;max-width:640px;margin:0}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:44px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:44px}
+@media (max-width:900px){.g3{grid-template-columns:1fr}.g2{grid-template-columns:1fr}}
+.c{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:26px;transition:transform .2s,box-shadow .2s,border-color .2s;text-decoration:none;display:flex;flex-direction:column;gap:10px;position:relative}
+a.c:hover,.c.hv:hover{transform:translateY(-4px);box-shadow:0 20px 40px -12px rgba(10,37,64,.18);border-color:#cdd5df}
+.c .bi{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;color:var(--a);background:rgba(99,91,255,.10)}
+.c h3{margin:6px 0 0;font-size:20px;letter-spacing:-.015em}.c p{margin:0;color:var(--ink2);font-size:15.5px}
+.c .go{margin-top:auto;padding-top:8px;font-weight:600;font-size:14.5px;color:var(--a);display:flex;align-items:center;gap:6px}
+.c .go .ic{width:16px;height:16px;transition:transform .2s}a.c:hover .go .ic{transform:translateX(4px)}
+.c .meta{font-size:12.5px;color:var(--mut);font-weight:600;letter-spacing:.02em}
+/* шаги */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:48px;counter-reset:s}
+.st{padding:0 28px 0 0;position:relative}
+.st:before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;margin-bottom:16px}
+.st:after{content:"";position:absolute;top:20px;left:52px;right:12px;height:1px;background:var(--line)}
+.st:last-child:after{display:none}
+.st h3{margin:0 0 6px;font-size:19px}.st p{margin:0;color:var(--ink2);font-size:15.5px}
+@media (max-width:900px){.steps{grid-template-columns:1fr;gap:28px}.st:after{display:none}}
+/* калькулятор */
+.calc{display:grid;grid-template-columns:1.1fr 1fr;gap:0;margin-top:44px;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 30px 60px -30px rgba(10,37,64,.25)}
+.cin{padding:clamp(22px,3vw,40px);display:grid;gap:22px;align-content:start}
+.cin label{display:flex;justify-content:space-between;gap:14px;font-size:15px;font-weight:600;margin-bottom:8px}.cin label b{color:var(--a);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--a);height:6px}
+.cout{padding:clamp(22px,3vw,40px);background:linear-gradient(160deg,#0a2540,#17386a);color:#fff;display:flex;flex-direction:column;gap:6px}
+.cout small{color:#b4c3d9;font-size:14px}.cout .big{font-size:clamp(40px,5vw,60px);font-weight:750;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.cout .row{display:flex;justify-content:space-between;gap:16px;border-top:1px solid rgba(255,255,255,.14);padding:12px 0 0;margin-top:12px;font-size:15px}.cout .row b{font-variant-numeric:tabular-nums}
+.cout .btn{margin-top:auto;background:#fff;color:var(--ink);border-color:#fff;justify-content:center}
+.note{font-size:12.5px;color:var(--mut);margin-top:14px}
+@media (max-width:900px){.calc{grid-template-columns:1fr}}
+/* финал */
+.fin{background:linear-gradient(135deg,#0a2540,#241b6b 60%,#3b2fb0);color:#fff;border-radius:28px;padding:clamp(32px,6vw,80px);text-align:center;position:relative;overflow:hidden}
+.fin:before{content:"";position:absolute;width:520px;height:520px;right:-120px;top:-200px;border-radius:50%;background:radial-gradient(circle,rgba(0,180,216,.45),transparent 65%)}
+.fin h2{margin:0 auto 14px;color:#fff;position:relative}.fin p{color:#c3cfe6;margin:0 auto 28px;max-width:560px;font-size:18px;position:relative}
+.fin .cta{justify-content:center;position:relative}.fin .btn.p{background:#fff;color:var(--ink);border-color:#fff}
+.fin .btn:not(.p){background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+footer{padding:34px 0 48px;color:var(--mut);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}footer a{text-decoration:none}footer a:hover{color:var(--ink)}
+/* появление */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}.rv.in{opacity:1;transform:none}
+.no-js .rv{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.hero:before{animation:none}*{scroll-behavior:auto!important}.bars div,.fade{transition:none;animation:none}}
+html{scroll-padding-top:76px}
+
+.ph{background:radial-gradient(900px 420px at 85% -10%,rgba(23,99,214,.45),transparent 70%),radial-gradient(700px 380px at -5% 110%,rgba(14,143,134,.35),transparent 70%),#0b1f33;color:#fff;padding:clamp(32px,4.5vw,56px) 0}
+.ph h1{font-size:clamp(28px,3.6vw,44px);letter-spacing:-.02em;margin:0 0 12px;color:#fff}.ph p{color:#c5d3e4;font-size:17px;max-width:62ch;margin:0 0 24px}
+.ph nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+@media (max-width:960px){.ph nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ph nav a{text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 16px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02));transition:border-color .15s,transform .15s}
+.ph nav a:hover{border-color:rgba(255,255,255,.5);transform:translateY(-2px)}
+.ph b{display:block;font-size:28px;line-height:1.1}.ph span{display:block;font-size:13px;line-height:1.35;color:#b4c6de}
+@media (max-width:640px){.ph nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+section.p{padding:clamp(32px,4vw,52px) 0}section.p h2{display:flex;align-items:center;gap:14px;font-size:clamp(22px,2.6vw,30px);letter-spacing:-.02em;margin:0 0 6px}
+section.p h2:before{content:"";flex:none;width:6px;height:1em;border-radius:3px;background:linear-gradient(#1763d6,#0e8f86)}
+section.p .sub{margin:0 0 22px}
+.lst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:960px){.lst{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.lst{grid-template-columns:minmax(0,1fr)}}
+.it{display:flex;gap:12px;align-items:center;height:128px;background:#fff;border:1px solid #dde3ea;border-radius:14px;padding:12px 14px;text-decoration:none;color:inherit;transition:transform .18s,box-shadow .18s,border-color .18s}
+.it:hover,.it:focus-visible{transform:translateY(-2px);box-shadow:0 10px 24px rgba(11,31,51,.1);border-color:#9db8e8}
+.it img,.it i{flex:none;width:56px;height:56px;border-radius:14px;object-fit:cover;object-position:left top}
+.it.bt img,.it i{border-radius:50%}
+.it.th img{border:1px solid #e3e8ef}
+.it i{font:400 30px/52px Arial;font-style:normal;text-align:center;color:#1763d6;background:#e8f0fd}
+.it div{min-width:0}
+.it h3,.it p{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.it h3{-webkit-line-clamp:2;margin:0 0 3px;font-size:15px;line-height:1.3}
+.it p{-webkit-line-clamp:2;margin:0 0 4px;font-size:13px;line-height:1.4}
+.it em{display:block;font-style:normal;font-weight:600;font-size:12.5px;color:#1763d6;white-space:nowrap}
+.it.own{border:2px dashed #9db8e8}
+@media (prefers-reduced-motion:reduce){.it,.ph nav a{transition:none}.it:hover,.ph nav a:hover{transform:none}}
+
+.ph .cta{margin-top:6px}.ph .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}.ph .btn.p{background:#fff;color:#0b1f33;border-color:#fff}
+.ph .crumbs{font-size:13.5px;color:#9fb3cc;margin:0 0 14px}.ph .crumbs a{color:#c5d3e4}
+.txt{max-width:72ch}.txt p{margin:0 0 14px;color:var(--ink2);font-size:17px}.txt ul{margin:0 0 14px;padding-left:22px;color:var(--ink2);font-size:17px}.txt li{margin:0 0 6px}
+.faq details{border:1px solid #dde3ea;border-radius:12px;padding:14px 18px;margin:0 0 10px;background:#fff}
+.faq summary{cursor:pointer;font-weight:650;font-size:17px}.faq details p{margin:10px 0 0;color:var(--ink2);font-size:16px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.tags span{font-size:14px;font-weight:600;color:#0b1f33;background:#eaf0f9;border-radius:999px;padding:7px 14px}
+.cmp{overflow-x:auto;margin:0 0 8px}.cmp table{border-collapse:collapse;width:100%;min-width:520px;font-size:16px;background:#fff}
+.cmp th,.cmp td{border:1px solid #dde3ea;padding:12px 14px;text-align:left;vertical-align:top}.cmp th{background:#eaf0f9;font-weight:650}.cmp td:first-child{font-weight:600;white-space:nowrap}
+@media (max-width:640px){.cmp td:first-child{white-space:normal}.cmp table{min-width:0;font-size:14.5px}.cmp th,.cmp td{padding:9px 8px}}
+.rel{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.rel a{font-size:14.5px;font-weight:600;text-decoration:none;color:#1763d6;border:1px solid #cfe0fa;border-radius:999px;padding:8px 14px;background:#fff}
+
+.prod{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:36px;align-items:start}.prod.one{grid-template-columns:1fr}
+.prod img{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);display:block}
+.txt ol{margin:0 0 14px;padding-left:22px;color:var(--ink2);font-size:17px}.txt h3{margin:18px 0 6px;font-size:18px}
+.ph .ava{width:72px;height:72px;border-radius:18px;margin:0 0 14px;display:block}
+@media (max-width:860px){.prod{grid-template-columns:1fr;gap:20px}}
+</style><!-- metrika --><script>(function(w,d){"use strict";if(w.__analyticsChoice)return;w.__analyticsChoice=true;var id=115016045,key='metric-choice-v2:'+location.pathname.replace(/index\.html$/,''),on=false,tag=null,choice=null;function read(){try{return localStorage.getItem(key)}catch(e){return null}}function allowedURL(){return !location.hash.includes('=')&&!location.search&&!/[@%]|\d{7}/.test(location.pathname)}function from(){try{var u=new URL(d.referrer);return /^https?:$/.test(u.protocol)&&u.host!==location.host?u.origin+'/':''}catch(e){return ''}}function start(){if(on||choice!=='yes'||!allowedURL())return;on=true;w.ym=w.ym||function(){(w.ym.a=w.ym.a||[]).push(arguments)};w.ym.l=Date.now();tag=d.createElement('script');tag.async=true;tag.referrerPolicy='no-referrer';tag.src='https://mc.yandex.ru/metrika/tag.js';d.head.appendChild(tag);w.ym(id,'init',{defer:true,trackLinks:false,accurateTrackBounce:false,webvisor:false,clickmap:false});w.ym(id,'hit',location.origin+location.pathname,{referer:from()});}function stop(){if(!on)return;on=false;if(tag)tag.remove();if(w.ym&&Array.isArray(w.ym.a))w.ym.a.length=0;try{if(w.ym)w.ym(id,'destruct')}catch(e){}}w.metrikaGoal=function(name){if(on&&choice==='yes'&&allowedURL()&&/^(download|telegram|infostart)$/.test(name))w.ym(id,'reachGoal',name)};d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(a&&/^https?:$/.test(a.protocol)&&/\.(exe|msi|apk|dmg|zip)$/i.test(a.pathname))w.metrikaGoal('download');else if(a&&/^(t\.me|telegram\.me)$/.test(a.hostname))w.metrikaGoal('telegram');else if(a&&/(^|\.)infostart\.ru$/.test(a.hostname))w.metrikaGoal('infostart');},true);function mount(){var host=d.createElement('div');host.id='analytics-choice';var root=host.attachShadow({mode:'open'});root.innerHTML=`<style>:host{all:initial}*{box-sizing:border-box}section,button,a{font:14px/1.45 system-ui,sans-serif}section{position:fixed;bottom:14px;left:14px;z-index:2147483645;width:min(410px,calc(100vw - 28px));max-height:80vh;overflow:auto;background:white;color:#1b2c37;border:1px solid #b8c5cc;border-radius:16px;box-shadow:0 6px 26px #14293825;padding:18px;text-align:left}h2{font:600 17px/1.35 system-ui,sans-serif;margin:0 0 7px}p{margin:0 0 14px}nav{display:flex;gap:6px;flex-wrap:wrap}button,a{color:#174c67;cursor:pointer}button{padding:8px 11px;background:#edf5fa;border:1px solid #a2bac5;border-radius:9px;font-weight:600}button:hover,button:focus-visible{background:#d7eaf3}#more,#close{background:transparent;text-decoration:underline;border:0}#settings{position:fixed;left:8px;bottom:8px;font-size:12px;padding:5px 9px;z-index:2147483644;color:#214355;background:#fff}@media(max-width:700px){#settings{bottom:92px;font-size:11px;padding:4px 8px}section{left:8px;bottom:8px;width:calc(100vw - 16px);max-height:44vh;padding:12px}h2{font-size:15px}p{margin-bottom:9px}}[hidden]{display:none!important}</style><button id="settings" hidden>Настройки аналитики</button><section role="region" aria-labelledby="heading"><h2 id="heading">Разрешить Яндекс Метрику?</h2><p>Считаем посещения, чтобы понимать, сколько людей открывает сайт. Решение можно изменить в настройках аналитики. Сайт работает и при отказе.</p><nav><button id="yes">Разрешить</button><button id="no">Отказаться</button><button id="more" aria-expanded="false">Подробнее</button></nav><div id="detail" hidden><h2>Настройки аналитики</h2><p>Если вы разрешите аналитику, Яндекс Метрика сможет использовать файлы cookie и получать данные о посещении, включая IP-адрес, сведения о браузере и устройстве, адрес сайта, с которого вы пришли (без страницы и запроса), и нажатия на ссылки Telegram, Инфостарта и скачивания. Вебвизор выключен. Выбор сохраняется в этом браузере. Отказ остановит дальнейшую отправку событий с этой страницы.</p><a href="https://yandex.ru/legal/confidential/" target="_blank" rel="noopener noreferrer">Политика конфиденциальности Яндекса</a><button id="close">Закрыть</button></div></section>`;d.body.appendChild(host);function el(sel){return root.querySelector(sel)}function details(show){el('#detail').hidden=!show;el('#more').setAttribute('aria-expanded',String(show))}function panel(show){el('section').hidden=!show;el('#settings').hidden=show;details(false)}function apply(v){choice=v==='yes'||v==='no'?v:null;panel(!choice);if(choice==='yes')start();else stop()}function choose(v){try{localStorage.setItem(key,v)}catch(e){try{localStorage.removeItem(key)}catch(ignored){}}apply(v);el('#settings').focus()}el('#yes').onclick=function(){choose('yes')};el('#no').onclick=function(){choose('no')};el('#more').onclick=function(){details(el('#detail').hidden)};el('#settings').onclick=function(){panel(true);details(true);el('#yes').focus()};el('#close').onclick=function(){panel(false);el('#settings').focus()};root.addEventListener('keydown',function(e){if(e.key==='Escape'){panel(false);el('#settings').focus()}});w.addEventListener('storage',function(e){if(e.key===key||e.key===null)apply(read())});w.addEventListener('pageshow',function(e){if(e.persisted)apply(read())});apply(read());}if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',mount,{once:true});else mount()})(window,document);</script></head><body>
+<header class="nav" id="nav"><div class="wrap"><a class="logo" href="../../"><i></i>Автоматизация и дашборды</a>
+<nav><a href="../../dashbordy/">Дашборды</a><a href="../../avtomatizaciya-1c/">1С</a><a href="../../integracii/">Интеграции</a><a href="../../programmy/">Программы</a><a href="../../price/">Стоимость</a></nav>
+<a class="btn p sm" href="https://t.me/pyankov_vv?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%92%D0%BE%D0%BF%D1%80%D0%BE%D1%81%20%D0%BF%D0%BE%20%C2%AB%D0%9E%D0%BF%D0%BB%D0%B0%D1%82%D1%8B%20%D0%B1%D0%B5%D0%B7%20%D0%B7%D0%B0%D0%BA%D1%80%D1%8B%D0%B2%D0%B0%D1%8E%D1%89%D0%B8%D1%85%20%D0%B4%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%BE%D0%B2%C2%BB%3A%20" rel="noopener">Написать</a></div></header>
+<main id="top">
+<div class="ph"><div class="wrap"><p class="crumbs"><a href="../../">Главная</a> / <a href="../">Программы</a> / Оплаты без закрывающих документов</p><h1>Запрос закрывающих документов у контрагентов из 1С</h1><p>Обработка находит оплаты без акта, накладной или УПД по всем организациям и готовит каждому контрагенту письмо на вашем бланке.</p>
+<div class="cta"><a class="btn p" href="https://infostart.ru/1c/reports/2872481/" rel="noopener">Открыть на Инфостарте</a><a class="btn" href="https://t.me/pyankov_vv?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%92%D0%BE%D0%BF%D1%80%D0%BE%D1%81%20%D0%BF%D0%BE%20%C2%AB%D0%9E%D0%BF%D0%BB%D0%B0%D1%82%D1%8B%20%D0%B1%D0%B5%D0%B7%20%D0%B7%D0%B0%D0%BA%D1%80%D1%8B%D0%B2%D0%B0%D1%8E%D1%89%D0%B8%D1%85%20%D0%B4%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%BE%D0%B2%C2%BB%3A%20" rel="noopener">Задать вопрос</a></div></div></div>
+<section class="p"><div class="wrap"><h2>Какую задачу решает</h2><div class="prod one"><div class="txt"><p>Перед закрытием квартала деньги поставщикам ушли, а документов нет. Искать авансы по ведомости, а потом писать каждому письмо с номерами платёжек - день работы.</p><p>Кому пригодится: бухгалтеру перед закрытием квартала; бухгалтерской фирме.</p></div></div></div></section><section class="p alt"><div class="wrap"><h2>Что умеет</h2><div class="txt"><ul><li>Показывает по каждой оплате, сколько закрыто, сколько нет и сколько дней прошло.</li><li>Готовит письма с реквизитами, таблицей оплат и суммой прописью.</li><li>Напоминает и об авансах от покупателей без реализации.</li><li>Сохраняет общий файл или отдельный на каждую пару «организация - контрагент».</li><li>Лишних убираете галкой.</li></ul></div></div></section><section class="p"><div class="wrap"><h2>Как пользоваться</h2><div class="txt"><ol><li>Выберите организацию и дату, нажмите «Сформировать».</li><li>Снимите галки с тех, кому писать не нужно.</li><li>Сохраните письма в PDF или Excel и отправьте.</li></ol><p><a href="https://infostart.ru/1c/reports/2872481/" rel="noopener">Открыть на Инфостарте →</a></p></div></div></section><section class="p alt"><div class="wrap"><h2>Что важно знать заранее</h2><div class="txt"><ul><li>Для 1С:Бухгалтерии предприятия 3.0.</li><li>Письма обработка готовит, но сама не отправляет.</li><li>Базу не меняет.</li></ul></div></div></section><section class="p"><div class="wrap"><h2>Вопросы и ответы</h2><div class="faq"><details><summary>Что написать в запросе закрывающих документов?</summary><p>Кто просит и у кого, по каким оплатам нет документов (дата, номер, сумма), какие документы нужны и срок. Обработка заполняет это из базы.</p></details><details><summary>Можно ли изменить текст письма?</summary><p>Да, есть несколько вариантов и свой текст.</p></details></div><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Что написать в запросе закрывающих документов?","acceptedAnswer":{"@type":"Answer","text":"Кто просит и у кого, по каким оплатам нет документов (дата, номер, сумма), какие документы нужны и срок. Обработка заполняет это из базы."}},{"@type":"Question","name":"Можно ли изменить текст письма?","acceptedAnswer":{"@type":"Answer","text":"Да, есть несколько вариантов и свой текст."}}]}</script></div></section><section class="p alt"><div class="wrap"><h2>Смотрите также</h2><div class="rel"><a href="../akt-priema-peredachi-del-glavnogo-buhgaltera/">Приём-передача дел главного бухгалтера</a><a href="../direkt-bank-1c-avtozagruzka-vypisok/">Автообновление банковских выписок</a><a href="../dosye-kontragenta-1c/">Досье контрагента и сделки</a><a href="../kak-chitat-osv/">Как читать ОСВ в 1С: объяснение остатков и поиск ошибок</a><a href="../">Все программы</a></div></div></section>
+<section class="t"><div class="wrap"><div class="fin"><h2>Расскажите, что делаете руками</h2><p>Разбор задачи бесплатный, цену называю до начала работы. Отвечу, есть ли готовое решение или как собрать под вас.</p>
+<div class="cta"><a class="btn p" href="https://t.me/pyankov_vv?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%92%D0%BE%D0%BF%D1%80%D0%BE%D1%81%20%D0%BF%D0%BE%20%C2%AB%D0%9E%D0%BF%D0%BB%D0%B0%D1%82%D1%8B%20%D0%B1%D0%B5%D0%B7%20%D0%B7%D0%B0%D0%BA%D1%80%D1%8B%D0%B2%D0%B0%D1%8E%D1%89%D0%B8%D1%85%20%D0%B4%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%BE%D0%B2%C2%BB%3A%20" rel="noopener">Написать в Telegram <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn" href="../../">На главную</a></div></div></div></section>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Оплаты без закрывающих документов","url":"https://avtomatizaciya.github.io/programmy/zapros-zakryvayushchih-dokumentov-1c/","description":"Запрос закрывающих документов у контрагентов из 1С: обработка находит оплаты без акта, накладной или УПД и готовит каждому письмо с перечнем оплат.","applicationCategory":"BusinessApplication","applicationSubCategory":"Обработка 1С","inLanguage":"ru","operatingSystem":"1С:Предприятие 8.3","installUrl":"https://infostart.ru/1c/reports/2872481/","author":{"@type":"Person","name":"Валерий Пьяньков"}}</script></main>
+<footer><div class="wrap"><span>Оплаты без закрывающих документов · обновлено 22.12.2026</span><span><a href="https://t.me/pyankov_vv" rel="noopener">Telegram</a> · <a href="https://vk.ru/pyankov_vv" rel="noopener">ВКонтакте</a> · <a href="../../">Главная</a></span></div></footer>
+<script>document.documentElement.classList.remove('no-js');addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('sc',scrollY>8),{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
+document.querySelectorAll('.rv').forEach((e,i)=>{e.style.transitionDelay=(i%3)*60+'ms';io.observe(e)});</script></body></html>
