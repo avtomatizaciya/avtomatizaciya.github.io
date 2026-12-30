@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><title>Карманный юрист · Демо</title><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#152743;font:16px/1.45 "Segoe UI",Arial,sans-serif}
+main{max-width:620px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 18px 42px}
+header,.row{display:flex;align-items:center;gap:12px}header{font-weight:750;margin:0 0 22px}
+header span{margin-left:auto;color:#4e6278;font-size:13px}
+svg{background:#1765de;border-radius:13px;padding:7px;width:40px;height:40px}
+section,article{background:white;border-radius:22px;padding:20px;margin:12px 0}
+section{background:#122c53;color:white;padding:25px 22px}
+h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(25px,6vw,33px);line-height:1.13;letter-spacing:-.7px}
+h2{font-size:21px;margin:26px 0 12px}h3{font-size:18px}p,small{color:#51647d}section p{color:#d3dff1}
+button,a{display:block;text-decoration:none;text-align:center;border:0;border-radius:14px;padding:14px 12px;background:#1262db;color:white;width:100%;font:600 16px "Segoe UI",Arial,sans-serif;cursor:pointer;margin-top:12px}
+button:active,a:active{opacity:.75}section button{background:#fff;color:#1357bd}
+.alt{background:#e5efff;color:#1554ab}.back{background:none;color:#1554ab;text-align:left;padding:8px 0;width:auto}
+.case{background:white;color:inherit;text-align:left;border-radius:18px;padding:18px;overflow-wrap:anywhere}
+.case strong{display:block;font-size:18px;margin:9px 0}
+.case small{font-weight:450}.tag{color:#096853;background:#e1f6ef;border-radius:8px;padding:5px 9px;font-size:13px}
+.row{justify-content:space-between}textarea,input{font:inherit;border:1px solid #becce0;border-radius:12px;padding:12px;width:100%;resize:vertical;margin:6px 0 16px;background:#fbfcff;color:inherit}
+label{font-weight:600}small{font-size:14px}#msg{color:#096853;margin-top:14px}article{overflow-wrap:anywhere}#screen>small{display:block;margin:16px 2px}
+</style>
+<main><header><svg viewBox="0 0 28 28" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v21M8 24h12M4 8l20-2M6 8l-4 9h8L6 8M22 6l-4 9h8L22 6M2 17q4 5 8 0M18 15q4 5 8 0"/></svg>Карманный юрист<span id="mode"></span></header><a class="back" href="index.html#mini">← К описанию и входу в бот</a><p>Учебная версия. Используйте вымышленные данные. Сообщения из демо не отправляются.</p>
+<div id="screen" aria-live="polite">Загружаем дела…</div></main>
+<script>
+const demo=true, view=document.getElementById('screen'), mode=document.getElementById('mode')
+const chat='https://vk.me/razbor_po_zakonu?ref=bot'
+let account
+const drafts=new Map()
+function el(tag,text,cls=''){let e=document.createElement(tag);e.className=cls;e.textContent=text;return e}
+function btn(label,fn,cls=''){let b=el('button',label,cls);b.onclick=fn;return b}
+function openChat(parent){let a=el('a','Открыть чат ВКонтакте');a.href=chat;a.target='_blank';a.rel='noopener noreferrer';parent.append(a)}
+function reset(title){view.replaceChildren(btn('‹  Главная',home,'back'),el('h1',title));window.scrollTo(0,0)}
+function home(){
+ let hero=el('section','')
+ hero.append(el('h1','Что у вас случилось?'),el('p','Опишите ситуацию своими словами. Соберите черновик вопроса для чата.'),btn('＋  Новое дело',()=>editor()))
+ view.replaceChildren(hero,el('h2','Мои дела'))
+ if(!account.cases.length){
+ let box=el('article','')
+ box.append(el('p',account.consent?'Здесь появятся дела, которые вы начнёте в чате группы.':'Чтобы увидеть свои дела, откройте бота и ознакомьтесь с условиями. После согласия заново откройте приложение.'))
+ openChat(box);view.append(box)}
+ for(let c of account.cases){
+ let b=btn('',()=>detail(c),'case'), r=el('div','','row')
+ r.append(el('small','Дело №'+c.id+(c.active?' · выбрано в чате':'')),el('span','›'))
+ b.append(r,el('strong',c.title),el('span',c.stage,'tag'));view.append(b)}
+ view.append(btn('Документы и подписка',services,'alt'))
+ if(demo)view.append(el('small','Пример с вымышленными делами. Данные не отправляются.'))
+}
+function detail(c){
+ reset('Дело №'+c.id)
+ let box=el('article','')
+ box.append(el('h3',c.title),el('span',c.stage,'tag'),el('h2','Что дальше'))
+ const steps={'Готовим документ':'Когда документ будет готов, бот пришлёт его в чат.','Документ подготовлен':'Откройте файл в чате и проверьте данные. Если уже подали документ, сообщите дату и номер регистрации.','Подано':'Сохраните подтверждение подачи и сообщите номер регистрации, когда получите его.','Обращение зарегистрировано':'Когда придёт ответ, приложите его к этому делу в чате.','Получен результат':'Проверьте, решён ли вопрос. Если что-то осталось, расскажите об этом в чате.'}
+ box.append(el('p',steps[c.stage]||'Уточните, что произошло и какого результата хотите добиться.'),el('small','Подготовлено документов: '+c.docs),btn('Добавить сведения',()=>editor(c)))
+ if(!demo)openChat(box)
+ view.append(box)
+}
+function services(){
+ reset('Документы и подписка')
+ let box=el('article','')
+ box.append(el('h3','Получить файл'),el('p','В чате нажмите «Мои дела» и выберите нужное дело. Готовые файлы приходят в переписку.'),el('h3','Проверить подписку'),el('p','В меню бота выберите «Что оплачено». Условия продления доступны в разделе «Цены».'))
+ if(!demo)openChat(box)
+ view.append(box)
+}
+function editor(c){
+ reset(c?'Дополнение к делу №'+c.id:'Новое дело')
+ let box=el('article',''),what=el('textarea',''),goal=el('input',''),msg=el('p','')
+ what.rows=5;what.maxLength=2500;goal.maxLength=400
+ what.placeholder='Что произошло, когда и кто участвовал?';goal.placeholder='Например, вернуть деньги'
+ what.id='what';goal.id='goal';msg.id='msg'
+ const key=c?c.id:0
+ if(!drafts.has(key))drafts.set(key,{what:'',goal:''})
+ const draft=drafts.get(key)
+ what.value=draft.what;goal.value=draft.goal
+ what.oninput=()=>draft.what=what.value;goal.oninput=()=>draft.goal=goal.value
+ let a=el('label',c?'Что изменилось?':'Ваша ситуация'),b=el('label','Какого результата вы хотите?')
+ a.htmlFor=what.id;b.htmlFor=goal.id
+ box.append(a,what,b,goal,el('small','Не указывайте паспортные данные и номера карт. Черновик хранится до закрытия страницы.'),btn('Проверить вопрос',()=>{
+ if(!what.value.trim()){msg.textContent='Опишите ситуацию.';what.focus();return}
+ reset('Проверьте текст')
+ let card=el('article',''),text=el('textarea','')
+ text.rows=7;text.readOnly=true;text.value=what.value.trim()+(goal.value.trim()?'\n\nХочу: '+goal.value.trim():'')
+ msg.textContent=''
+ card.append(text,btn('Изменить',()=>editor(c),'alt'),el('p','Это пример. В рабочем чате выберите своё дело или создайте новое.'),btn('Скопировать текст',async()=>{
+ try{await navigator.clipboard.writeText(text.value);msg.textContent='Скопировано. Сообщение ещё не отправлено.'}catch{text.focus();text.select();msg.textContent='Текст выделен. Скопируйте его вручную.'}
+ }),msg)
+ if(!demo)openChat(card)
+ else card.append(el('small','Демонстрация. Переход в чат отключён.'))
+ view.append(card)
+ }),msg);view.append(box)
+}
+async function start(){
+ if(demo){
+ mode.textContent='Демо'
+ account={consent:true,cases:[{id:2,active:true,title:'Возврат денег за ремонт',stage:'Документ подготовлен',docs:1},{id:1,title:'Перерасчёт за отопление',stage:'Обращение зарегистрировано',docs:2}]}
+ }
+ home()
+}
+start()
+</script></html>
